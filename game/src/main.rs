@@ -1,6 +1,7 @@
 
 
 mod state_mgmt;
+mod game_objects; 
 mod scenes;
 use state_mgmt::*;
 

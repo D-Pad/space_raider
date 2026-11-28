@@ -7,5 +7,7 @@ edition = "2024"
 engine = { path = "../engine" }
 
 # My custom libraries
-# config = { path = "./src/config" }
+# scenes = { path = "./src/scenes" }
+# game_objects = { path = "./src/game_objects" }
+# state_mgmt = { path = "./src/state_mgmt" }
 
