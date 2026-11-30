@@ -5,13 +5,14 @@ use raylib::prelude::{
 
 
 use crate::{
-    GameEngine, graphics::colors::Color, rendering::drawables::DrawableObject, 
+    GameEngine, 
+    graphics::colors::Color, 
 };
 
 
 pub mod drawables;
+pub mod text;
 
-const obj: DrawableObject = DrawableObject::Text("Testing"); 
 
 pub fn start_new_scene(engine: &mut GameEngine) -> RaylibDrawHandle<'_> {
 
