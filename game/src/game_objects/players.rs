@@ -1,7 +1,5 @@
 
 
-use crate::game_objects::drawable::Drawable;
-
 
 struct Ship {
     x_pos: u32,

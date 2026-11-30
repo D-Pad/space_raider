@@ -1,6 +1,8 @@
 use crate::state_mgmt::game_state::GameState;
-use crate::game_objects::drawable::Drawable;
-use engine::rendering::start_new_scene;
+use engine::rendering::{
+    start_new_scene,
+    drawables::DrawableObject
+};
 
 
 pub enum GameMode {
@@ -14,7 +16,7 @@ pub fn draw_scene(game_state: &mut GameState) {
     // Instead of creating a smart point to objects with the "drawable" trait,
     // we should probably create a new enum for game objects that can hold 
     // different types, then create a vector of enums.
-    let mut game_objs: Vec<Box<dyn Drawable>> = Vec::new();
+    // let mut game_objs: Vec<Box<dyn Drawable>> = Vec::new();
 
     match game_state.mode {
 
