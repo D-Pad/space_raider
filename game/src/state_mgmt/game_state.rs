@@ -1,5 +1,8 @@
 use engine::{
-    GameEngine, graphics::settings::GraphicSettings, rendering::start_new_scene
+    GameEngine, 
+    graphics::{
+        settings::GraphicSettings
+    }
 }; 
 
 use crate::scenes::{ 
