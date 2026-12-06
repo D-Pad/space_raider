@@ -1,5 +1,5 @@
 use raylib::prelude::Color as RaylibColor;
-use std::collections::VecDeque;
+use std::time::Instant;
 
 
 pub enum ColorError {
@@ -10,7 +10,10 @@ pub enum ColorError {
 const VALID_HEX_CHARS: [char;6] = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 
+// My function
 pub fn hex_str_to_rgba(col_str: &str) -> Result<(u8, u8, u8, u8), ColorError> {
+
+    let start = Instant::now();
 
     let mut stack: [u8;8] = [0;8];
     let mut stack_height: usize = 0; 
@@ -92,9 +95,99 @@ pub fn hex_str_to_rgba(col_str: &str) -> Result<(u8, u8, u8, u8), ColorError> {
 
     }
 
-    println!("RGBA: {r}, {g}, {b}, {a}");
+    let end_time = start.elapsed(); 
+    println!("My fn run time: {end_time:?}");
 
     Ok((r, g, b, a))
+
+}
+
+
+const HEX_VALS: [u8; 256] = {
+    let mut t = [255u8; 256];
+
+    let mut c = b'0';
+    while c <= b'9' {
+        t[c as usize] = c - b'0';
+        c += 1;
+    }
+
+    let mut c = b'a';
+    while c <= b'f' {
+        t[c as usize] = c - b'a' + 10;
+        c += 1;
+    }
+
+    let mut c = b'A';
+    while c <= b'F' {
+        t[c as usize] = c - b'A' + 10;
+        c += 1;
+    }
+
+    t
+};
+
+
+pub fn parse_hex(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
+
+    fn pair(b: &[u8], i: usize) -> u8 {
+        HEX_VALS[b[i] as usize] * 16 + HEX_VALS[b[i + 1] as usize]
+    }   
+
+    let start = Instant::now();
+
+    // AI generated solution to compare against
+    // my own logic.
+    let b = s.as_bytes();
+    if b.is_empty() {
+        return Err(ColorError::BadHexString("No value provided"));
+    }
+    
+    let d = &b[1..];
+    let n = d.len();
+    if n != 3 && n != 4 && n != 6 && n != 8 {
+        return Err(ColorError::BadHexString("Invalid input string length"));
+    }
+
+    // Validate
+    for &c in d {
+        if HEX_VALS[c as usize] == 255 {
+            return Err(
+                ColorError::BadHexString("Invalid hex character found"));
+        }
+    }
+
+    let ret_val = Ok(match n {
+        3 => (
+            HEX_VALS[d[0] as usize] * 0x11,
+            HEX_VALS[d[1] as usize] * 0x11,
+            HEX_VALS[d[2] as usize] * 0x11,
+            255,
+        ),
+        4 => (
+            HEX_VALS[d[0] as usize] * 0x11,
+            HEX_VALS[d[1] as usize] * 0x11,
+            HEX_VALS[d[2] as usize] * 0x11,
+            HEX_VALS[d[3] as usize] * 0x11,
+        ),
+        6 => (
+            pair(d, 0), 
+            pair(d, 2), 
+            pair(d, 4), 
+            255,
+        ),
+        _ => (
+            pair(d, 0), 
+            pair(d, 2), 
+            pair(d, 4), 
+            pair(d, 6),
+        ),
+    });
+
+    let end_time = start.elapsed();
+    println!("AI fn run time: {end_time:?}");
+    
+    ret_val
 
 }
 
