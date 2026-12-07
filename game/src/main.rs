@@ -7,12 +7,11 @@ use state_mgmt::*;
 
 // ------------------------------------------------------------------------- //
 // For testing
-use engine::graphics::colors::{hex_str_to_rgba, parse_hex};
+use engine::graphics::colors::{hex_str_to_rgba};
 
 fn test_fn() {
 
-    hex_str_to_rgba("#FF1100"); 
-    parse_hex("#FF1100"); 
+    let _ = hex_str_to_rgba("#FF1100"); 
 
 }
 // ------------------------------------------------------------------------- //
