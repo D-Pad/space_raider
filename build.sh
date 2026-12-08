@@ -2,6 +2,6 @@
 
 
 cd ./game/src
-cargo run main.rs
+cargo run
 
 

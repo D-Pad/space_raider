@@ -3,7 +3,8 @@
 mod state_mgmt;
 mod game_objects; 
 mod scenes;
-use state_mgmt::*;
+// use state_mgmt::*;
+
 
 // ------------------------------------------------------------------------- //
 // For testing
@@ -11,7 +12,7 @@ use engine::graphics::colors::{hex_str_to_rgba};
 
 fn test_fn() {
 
-    let _ = hex_str_to_rgba("#FF1100"); 
+    let _ = hex_str_to_rgba("FF1100"); 
 
 }
 // ------------------------------------------------------------------------- //

@@ -1,5 +1,4 @@
 use raylib::prelude::Color as RaylibColor;
-use std::time::Instant;
 
 
 pub enum ColorError {
@@ -8,6 +7,7 @@ pub enum ColorError {
 
 
 const HEX_VALS: [u8; 256] = {
+    
     let mut t = [255u8; 256];
 
     let mut c = b'0';
@@ -39,10 +39,6 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
         HEX_VALS[b[i] as usize] * 16 + HEX_VALS[b[i + 1] as usize]
     }   
 
-    let start = Instant::now();
-
-    // AI generated solution to compare against
-    // my own logic.
     let string_bytes = s.as_bytes();
     if string_bytes.is_empty() {
         return Err(ColorError::BadHexString("No value provided"));
@@ -96,9 +92,6 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
         ),
     });
 
-    let end_time = start.elapsed();
-    println!("Run time: {end_time:?}");
-    
     ret_val
 
 }
@@ -134,11 +127,12 @@ impl Color {
 
     } 
 
-    // Returns a Color::Rgba enum variant from a hex string
+    // Returns a Color::Rgba enum variant from a hex string                         
     pub fn from_hex_str(col_str: &str) -> Self {
-        
-        Color::WHITE
-
+        match hex_str_to_rgba(col_str) {
+            Ok(d) => Self::Rgba(d.0, d.1, d.2, d.3),
+            Err(_) => Self::WHITE
+        } 
     }
 
 }
