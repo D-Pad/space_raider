@@ -1,18 +1,22 @@
+use std::process;
 
-
+// Custom crates and modules
 mod state_mgmt;
 mod game_objects; 
 mod scenes;
-// use state_mgmt::*;
+mod benches;
+
+use state_mgmt::*;
 
 
 // ------------------------------------------------------------------------- //
 // For testing
-use engine::graphics::colors::{hex_str_to_rgba};
+use engine::{
+    benches as engine_bench,
+    interface::*
+};
 
 fn test_fn() {
-
-    let _ = hex_str_to_rgba("FF1100"); 
 
 }
 // ------------------------------------------------------------------------- //
@@ -26,9 +30,31 @@ const GAME_TITLE: &str = "Space Raider";
 // ------------------------- Main game loop -------------------------------- //
 fn main() {
 
-    // let game = game_state::GameState::new(GAME_TITLE);
-    // game.run();
-    test_fn();
+    let args = match Args::new() {
+        Ok(a) => a,
+        Err(_) => process::exit(1)
+    };
+    
+    match args.arg_type {
+        
+        ArgType::Run => {
+            let game = game_state::GameState::new(GAME_TITLE);
+            game.run();            
+        },
+        
+        ArgType::Test => test_fn(),
+
+        ArgType::Bench => {
+            
+            // Engine benchmarks
+            engine_bench::run_benchmark();
+            
+            // Game benchmarks
+            benches::run_benchmark();
+        
+        }
+    
+    } 
 
 }
 

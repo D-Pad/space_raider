@@ -1,5 +1,4 @@
 use raylib::prelude::Color as RaylibColor;
-use std::time::Instant;
 
 
 pub enum ColorError {
@@ -36,8 +35,6 @@ const HEX_VALS: [u8; 256] = {
 
 
 pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
-
-    let start = Instant::now();
 
     // Convert string characters into numbers (or byte slice)
     let string_bytes = s.as_bytes();
@@ -124,9 +121,73 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
     */
 
     let ret_val: (u8, u8, u8, u8) = rgba.into();
-    let end = start.elapsed(); 
-    println!("RGBA: {ret_val:?} in {end:?}"); 
     Ok(ret_val)
+
+}
+
+
+pub fn hex_str_to_rgba_old(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
+
+    fn pair(b: &[u8], i: usize) -> u8 {
+        HEX_VALS[b[i] as usize] * 16 + HEX_VALS[b[i + 1] as usize]
+    }   
+
+    // AI generated solution to compare against
+    // my own logic.
+    let string_bytes = s.as_bytes();
+    if string_bytes.is_empty() {
+        return Err(ColorError::BadHexString("No value provided"));
+    }
+    
+    let digits: &[u8];
+    if let Some(b'#') = string_bytes.iter().next() {
+        digits = &string_bytes[1..];
+    }
+    else {
+        digits = &string_bytes;
+    }
+    
+    let n = digits.len();
+    if n != 3 && n != 4 && n != 6 && n != 8 {
+        return Err(ColorError::BadHexString("Invalid input string length"));
+    }
+
+    // Validate
+    for &character in digits {
+        if HEX_VALS[character as usize] == 255 {
+            return Err(
+                ColorError::BadHexString("Invalid hex character found"));
+        }
+    }
+
+    let ret_val = Ok(match n {
+        3 => (
+            HEX_VALS[digits[0] as usize] * 0x11,
+            HEX_VALS[digits[1] as usize] * 0x11,
+            HEX_VALS[digits[2] as usize] * 0x11,
+            255,
+        ),
+        4 => (
+            HEX_VALS[digits[0] as usize] * 0x11,
+            HEX_VALS[digits[1] as usize] * 0x11,
+            HEX_VALS[digits[2] as usize] * 0x11,
+            HEX_VALS[digits[3] as usize] * 0x11,
+        ),
+        6 => (
+            pair(digits, 0), 
+            pair(digits, 2), 
+            pair(digits, 4), 
+            255,
+        ),
+        _ => (
+            pair(digits, 0), 
+            pair(digits, 2), 
+            pair(digits, 4), 
+            pair(digits, 6),
+        ),
+    });
+
+    ret_val
 
 }
 

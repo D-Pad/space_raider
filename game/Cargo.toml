@@ -6,8 +6,6 @@ edition = "2024"
 [dependencies]
 engine = { path = "../engine" }
 
-# My custom libraries
-# scenes = { path = "./src/scenes" }
-# game_objects = { path = "./src/game_objects" }
-# state_mgmt = { path = "./src/state_mgmt" }
+[features]
+benching = []
 

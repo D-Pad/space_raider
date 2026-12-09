@@ -1,6 +1,8 @@
 // Local imports
 pub mod graphics;
 pub mod rendering;
+pub mod benches;
+pub mod interface;
 
 use graphics::settings::GraphicSettings;
 
