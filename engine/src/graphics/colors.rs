@@ -1,4 +1,5 @@
 use raylib::prelude::Color as RaylibColor;
+use std::time::Instant;
 
 
 pub enum ColorError {
@@ -6,6 +7,7 @@ pub enum ColorError {
 }
 
 
+// Hex value lookup for converting hex strings to text
 const HEX_VALS: [u8; 256] = {
     
     let mut t = [255u8; 256];
@@ -35,15 +37,15 @@ const HEX_VALS: [u8; 256] = {
 
 pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
 
-    fn pair(b: &[u8], i: usize) -> u8 {
-        HEX_VALS[b[i] as usize] * 16 + HEX_VALS[b[i + 1] as usize]
-    }   
+    let start = Instant::now();
 
+    // Convert string characters into numbers (or byte slice)
     let string_bytes = s.as_bytes();
     if string_bytes.is_empty() {
         return Err(ColorError::BadHexString("No value provided"));
     }
-    
+   
+    // Skip the pound sign if it's in the string
     let digits: &[u8];
     if let Some(b'#') = string_bytes.iter().next() {
         digits = &string_bytes[1..];
@@ -51,13 +53,14 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
     else {
         digits = &string_bytes;
     }
-    
+   
+    // Get the length of the string.
     let n = digits.len();
     if n != 3 && n != 4 && n != 6 && n != 8 {
         return Err(ColorError::BadHexString("Invalid input string length"));
     }
 
-    // Validate
+    // Verify that the characters are valid
     for &character in digits {
         if HEX_VALS[character as usize] == 255 {
             return Err(
@@ -65,34 +68,65 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
         }
     }
 
+    // Function for looking up the value of the hex character
+    fn pair(hex_sl: &[u8], i: usize) -> u8 {
+        let n = i * 2;
+        HEX_VALS[hex_sl[n] as usize] * 16 + HEX_VALS[hex_sl[n + 1] as usize]
+    }
+
+    fn from_single_char(hex_sl: &[u8], i: usize) -> u8 {
+        HEX_VALS[hex_sl[i] as usize] * 0x11
+    }
+
+    let mut rgba: [u8;4] = [255;4];
+    let mut calc: fn(&[u8], usize) -> u8 = pair;
+
+    if n <= 4 {
+        calc = from_single_char;
+    }
+
+    if n == 4 || n == 8 {
+        rgba[3] = calc(digits, 3); 
+    }
+   
+    for i in 0..3 {
+        rgba[i] = calc(digits, i);
+    }
+
+    // Convert to RGB values.
+    /* 
     let ret_val = Ok(match n {
         3 => (
-            HEX_VALS[digits[0] as usize] * 0x11,
-            HEX_VALS[digits[1] as usize] * 0x11,
-            HEX_VALS[digits[2] as usize] * 0x11,
+            from_single_char(digits, 0),
+            from_single_char(digits, 1),
+            from_single_char(digits, 2),
             255,
         ),
         4 => (
-            HEX_VALS[digits[0] as usize] * 0x11,
-            HEX_VALS[digits[1] as usize] * 0x11,
-            HEX_VALS[digits[2] as usize] * 0x11,
-            HEX_VALS[digits[3] as usize] * 0x11,
+            from_single_char(digits, 0),
+            from_single_char(digits, 1),
+            from_single_char(digits, 2),
+            from_single_char(digits, 3),
         ),
         6 => (
             pair(digits, 0), 
+            pair(digits, 1), 
             pair(digits, 2), 
-            pair(digits, 4), 
             255,
         ),
         _ => (
             pair(digits, 0), 
+            pair(digits, 1), 
             pair(digits, 2), 
-            pair(digits, 4), 
-            pair(digits, 6),
+            pair(digits, 3),
         ),
     });
+    */
 
-    ret_val
+    let ret_val: (u8, u8, u8, u8) = rgba.into();
+    let end = start.elapsed(); 
+    println!("RGBA: {ret_val:?} in {end:?}"); 
+    Ok(ret_val)
 
 }
 
