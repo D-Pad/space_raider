@@ -1,7 +1,13 @@
+use crate::graphics::colors::{
+    hex_str_to_rgba,
+    COLORS,
+    HEX_VALS
+};
 
 
 pub enum AsciiAnimationError {
-    InvalidIndex(&'static str)
+    InvalidIndex(&'static str),
+    FrameBuildFailure(&'static str)
 }
 
 
@@ -19,6 +25,42 @@ impl AsciiFrame {
         n_frames_active: u32
     ) -> Self {
         Self { image, color_map, n_frames_active }
+    }
+
+    fn to_ansi_color_string(self) -> String {
+        
+        let mut color_string: String = String::new();
+        let lines: Vec<&'static str> = self.image.lines().collect(); 
+        let color_map: Vec<&'static str> = self.color_map.lines().collect(); 
+        let color_map_length = color_map.len(); 
+        let mut last_color_code: char = ' ';
+
+        for (i, line) in lines.iter().enumerate() {
+            
+            for (n, ch) in line.chars().enumerate() {
+                
+                if i < color_map_length {
+                    
+                    let color_line = match color_map.get(i) {
+                        Some(l) => l,
+                        None => ""
+                    };
+                    
+                    if n < color_line.len() {
+                        if ch != last_color_code {
+                            let ansi = format!("\x1b[38;2;{};{};{}m"); 
+                            color_string.push_str(&ansi);
+                        }
+                    } 
+                
+                }
+            
+            } 
+        
+        };
+        
+        color_string
+    
     }
 
 }
@@ -132,6 +174,13 @@ impl<'a> AsciiArt<'a> {
     }
 
 
+
+}
+
+
+pub fn animation_preview(frames: &[(&'static str, &'static str)]) {
+
+    
 
 }
 

@@ -5,6 +5,7 @@ mod state_mgmt;
 mod game_objects; 
 mod scenes;
 mod benches;
+mod ascii_objects;
 
 use state_mgmt::*;
 
@@ -13,10 +14,16 @@ use state_mgmt::*;
 // For testing
 use engine::{
     benches as engine_bench,
+    graphics, 
     interface::*
 };
 
 fn test_fn() {
+
+    use ascii_objects::ships;
+
+    println!("{:?}", graphics::colors::COLORS);
+    println!("{}", ships::PLAYER_SHIP_IDLE_1.0);
 
 }
 // ------------------------------------------------------------------------- //

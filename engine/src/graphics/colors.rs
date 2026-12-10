@@ -6,8 +6,29 @@ pub enum ColorError {
 }
 
 
+// Change this later to load from a config file 
+pub const COLORS: [&'static str; 16] = [
+    "#FFF",     // White
+    "#F00",     // Red
+    "#0F0",     // Green
+    "#FF0",     // Yellow 
+    "#00F",     // Blue
+    "#F0F",     // Magenta
+    "#0FF",     // Cyan
+    "#000",     // Black
+    "#FFF",     // Light Gray 
+    "#FF7800",  // Dark Orange 
+    "#0038CF",  // Green
+    "#FFAF00",  // Light Orange 
+    "#007DFF",  // Blue
+    "#FC4AFF",  // Pink 
+    "#00FFD5",  // Teal 
+    "#4D4D4D",  // Dark Gray 
+];
+
+
 // Hex value lookup for converting hex strings to text
-const HEX_VALS: [u8; 256] = {
+pub const HEX_VALS: [u8; 256] = {
     
     let mut t = [255u8; 256];
 
@@ -126,7 +147,7 @@ impl Color {
 
     } 
 
-    // Returns a Color::Rgba enum variant from a hex string                         
+    // Returns a Color::Rgba enum variant from a hex string  
     pub fn from_hex_str(col_str: &str) -> Self {
         match hex_str_to_rgba(col_str) {
             Ok(d) => Self::Rgba(d.0, d.1, d.2, d.3),
