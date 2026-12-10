@@ -1,0 +1,137 @@
+
+
+pub enum AsciiAnimationError {
+    InvalidIndex(&'static str)
+}
+
+
+struct AsciiFrame {
+    image: &'static str,
+    color_map: &'static str,
+    n_frames_active: u32
+}
+
+impl AsciiFrame {
+    
+    fn new(
+        image: &'static str, 
+        color_map: &'static str, 
+        n_frames_active: u32
+    ) -> Self {
+        Self { image, color_map, n_frames_active }
+    }
+
+}
+
+/// # ASCII Art Struct
+/// Loads a series of ASCII art frames into an object that can keep track 
+/// of it's own animation state and update itself when events are triggered.
+///
+/// ## Parameters
+/// ### frames: 
+/// An array of `AsciiAnimationFrame` structs for rendering and animating 
+/// ASCII art. The animation frame buffer simply stores all sets of animation 
+/// frames. All related frames should be contiguous.
+/// **Example**:
+/// ```
+/// let idle_frame_1 = AsciiFrame::new(frame_image_1, color_map_1, 10);
+/// let idle_frame_2 = AsciiFrame::new(frame_image_2, color_map_2, 10);
+/// let death_frame_1 = AsciiFrame::new(frame_image_3, color_map_3, 10);
+/// let death_frame_2 = AsciiFrame::new(frame_image_4, color_map_4, 10);
+/// 
+/// let valid_frame_stack: [AsciiFrame;4] = [
+///     idle_frame_1,  // <- The two idle frames are next to each other in 
+///     idle_frame_2,  //    the frame buffer.
+///     death_frame_1,
+///     death_frame_2
+/// ];
+/// ```
+///
+/// ### active_frames:
+/// The active set of frames to swap between when animating. Literally just a 
+/// another slice of the animation frames. This is why it's important that each
+/// group of related frames in the frame buffer is contiguous.
+/// ```
+/// self.active_frames = &self.frames[3..5];
+/// ```
+///
+/// ### current_frame_index: 
+/// The index of the current frame within 'active_frames'. Used to return the 
+/// currently active animation frame
+///
+/// ### max_frame_index: 
+/// The maximum index that 'current_frame_index' can be before rolling back 
+/// to the first frame.
+///
+/// ### animation_frame_timer:
+/// A value for tracking how many frames have passed, since the last animation
+/// frame swap. If enough frames have passed to trigger a frame swap, then 
+/// this value will be set back to 0, and the next frame is loaded. Value also
+/// gets reset when a new set of active frames are loaded (such as when 
+/// swapping from moving-left to moving-right animations).
+pub struct AsciiArt<'a> {
+    frames: &'a[AsciiFrame],
+    active_frames: &'a[AsciiFrame],
+    current_frame_index: usize,
+    max_frame_index: usize,
+    animation_frame_timer: u32,
+}
+
+impl<'a> AsciiArt<'a> {
+    
+    pub fn new(frames: &'a[AsciiFrame], start: usize, end: usize) -> Self {
+        Self { 
+            frames, 
+            active_frames: &frames[start..(end + 1)],
+            current_frame_index: 0,
+            max_frame_index: end,
+            animation_frame_timer: 0
+        } 
+    }
+
+    pub fn current_frame(&self) -> &AsciiFrame {
+        &self.active_frames[self.current_frame_index]
+    }
+
+    pub fn set_animation_frames(
+        &mut self, 
+        start: usize, 
+        end: usize
+    ) -> Result<(), AsciiAnimationError> {
+        
+        if start > end {
+            Err(AsciiAnimationError::InvalidIndex(
+                "Animation frame 'start' cannot be larger than 'end'"))
+        }
+        else if end > self.frames.len() {
+            Err(AsciiAnimationError::InvalidIndex(
+                "Animation frame 'end' index would be out of bounds"))
+        }
+        else {
+            self.active_frames = &self.frames[start..(end + 1)]; 
+            Ok(()) 
+        }
+
+    }
+
+    pub fn update_animation_frame(&mut self) {
+        
+        let animation_frame = self.current_frame();
+        
+        if !self.animation_frame_timer < animation_frame.n_frames_active {
+            if self.current_frame_index < self.max_frame_index {
+                self.current_frame_index += 1; 
+            }
+            else {
+                self.current_frame_index = 0;
+            }
+        }
+        
+        self.animation_frame_timer += 1;
+
+    }
+
+
+
+}
+

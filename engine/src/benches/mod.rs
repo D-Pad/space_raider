@@ -24,11 +24,11 @@ fn hex_str_bench() -> Result<(), &'static str> {
     for _ in 0..0xFFFF {
         for s in TEST_STRINGS {
             if let Err(_) = hex_str_to_rgba(s) {
-                return Err("Benchmark failed prematurely on first test")
+                return Err("hex_str_bench: Encountered error on benchmark")
             }
         }
     }
-    let end = start.elapsed();
+    let end: Duration = start.elapsed();
     
     println!("HEX string to color bench result: {end:?}"); 
 
@@ -39,7 +39,9 @@ fn hex_str_bench() -> Result<(), &'static str> {
 
 pub fn run_benchmark() {
    
-    hex_str_bench(); 
+    if let Err(e) = hex_str_bench() {
+        println!("{e}"); 
+    }; 
 
 }
 

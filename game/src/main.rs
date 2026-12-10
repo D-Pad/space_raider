@@ -39,7 +39,7 @@ fn main() {
         
         ArgType::Run => {
             let game = game_state::GameState::new(GAME_TITLE);
-            game.run();            
+            game.run(); 
         },
         
         ArgType::Test => test_fn(),
@@ -57,5 +57,4 @@ fn main() {
     } 
 
 }
-
 
