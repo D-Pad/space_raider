@@ -22,7 +22,6 @@ fn test_fn() {
 
     use ascii_objects::ships;
 
-    println!("{:?}", graphics::colors::COLORS);
     println!("{}", ships::PLAYER_SHIP_IDLE_1.0);
 
 }

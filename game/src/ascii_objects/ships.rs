@@ -27,6 +27,7 @@ r#"
         991
 "#);
 
+
 pub const PLAYER_SHIP_IDLE_2: (&'static str, &'static str) = (r#"
         /\        
    |   /::\   |   
@@ -54,6 +55,7 @@ r#"
         3      B
 "#);
 
+                                                                                    
 pub const PLAYER_SHIP_IDLE_3: (&'static str, &'static str) = (r#"
         /\        
    |   /::\   |   

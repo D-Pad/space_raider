@@ -1,6 +1,5 @@
 use crate::graphics::colors::{
     hex_str_to_rgba,
-    COLORS,
     HEX_VALS
 };
 
