@@ -1,11 +1,41 @@
 use raylib::prelude::Color as RaylibColor;
 
 
+// Hex value lookup for converting hex strings to text
+pub const HEX_VALS: [u8; 256] = {
+    
+    let mut t = [255u8; 256];
+
+    let mut c = b'0';
+    while c <= b'9' {
+        t[c as usize] = c - b'0';
+        c += 1;
+    }
+
+    let mut c = b'a';
+    while c <= b'f' {
+        t[c as usize] = c - b'a' + 10;
+        c += 1;
+    }
+
+    let mut c = b'A';
+    while c <= b'F' {
+        t[c as usize] = c - b'A' + 10;
+        c += 1;
+    }
+
+    t
+
+};
+
+
+/// # Color Definitions
+/// Colors 0-F are read from the text file that contains hex color strings
 const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 
     let file_contents = include_bytes!("hex_colors.txt");
-    let mut color_arr = [(0, 0, 0, 0);16]; 
     let num_bytes = file_contents.len();
+    let mut color_arr = [(0, 0, 0, 0);16]; 
     let mut color_index: usize = 0;
 
     // Create a variable for tracking byte index.
@@ -29,42 +59,23 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
         double_val(x, x) 
     }
 
-    const fn zero_to_nine(n: u8) -> bool {
-        48 <= n && n <= 57 
-    }
-
-    const fn a_to_f(n: u8) -> bool {
-        (65 <= n && n <= 70) || (97 <= n && n <= 102)
+    const fn symbol_allowed(s: u8) -> bool {
+        s == b'\n' || 
+        s == b'#'  || 
+        s == b','
     }
 
     while byte_index < num_bytes {
  
         let c = file_contents[byte_index];
-        let is_zero_through_nine = zero_to_nine(c);
-        let is_a_to_f = a_to_f(c);
-
+        let hex_byte_value: u8 = HEX_VALS[c as usize];
+        let is_valid_hex: bool = hex_byte_value != 255; 
         let is_newline: bool = c == 10;
 
-        let hex_byte_value: u8 = {
-            if is_zero_through_nine {
-                c - 48
-            }
-            else if is_a_to_f {
-                if c <= 70 {
-                    c - 55
-                }
-                else {
-                    c - 87 
-                }
-            }
-            else if c == 35 || c == 10 {
-                255 
-            }
-            else {
-                panic!("Invalid hex character");
-            }
-        };
-            
+        // Allow # signs
+        if hex_byte_value == 255 && !symbol_allowed(c) {
+            panic!("Invalid hex character");
+        }
 
         // Process buffer on newline, or at end of file
         let end_of_file: bool = byte_index == num_bytes - 1;
@@ -119,7 +130,7 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
         
         }
 
-        else if is_zero_through_nine || is_a_to_f {
+        else if is_valid_hex {
             string_buffer[buffer_index] = hex_byte_value;
             buffer_index += 1;
         }
@@ -137,34 +148,7 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 };
 
 
-// Hex value lookup for converting hex strings to text
-pub const HEX_VALS: [u8; 256] = {
-    
-    let mut t = [255u8; 256];
-
-    let mut c = b'0';
-    while c <= b'9' {
-        t[c as usize] = c - b'0';
-        c += 1;
-    }
-
-    let mut c = b'a';
-    while c <= b'f' {
-        t[c as usize] = c - b'a' + 10;
-        c += 1;
-    }
-
-    let mut c = b'A';
-    while c <= b'F' {
-        t[c as usize] = c - b'A' + 10;
-        c += 1;
-    }
-
-    t
-
-};
-
-
+// --------------------------- Run time functions -------------------------- //
 pub enum ColorError {
     BadHexString(&'static str)
 }
@@ -252,22 +236,22 @@ fn hex_arr_to_rgba(arr: &[u8]) -> Result<(u8, u8, u8, u8), ColorError> {
 
 
 pub enum Color {
-    Color0,
-    Color1,
-    Color2,
-    Color3, 
-    Color4,
-    Color5,
-    Color6,
-    Color7,
-    Color8,
-    Color9,
-    ColorA,
-    ColorB, 
-    ColorC,
-    ColorD,
-    ColorE,
-    ColorF,
+    X0,
+    X1,
+    X2,
+    X3, 
+    X4,
+    X5,
+    X6,
+    X7,
+    X8,
+    X9,
+    XA,
+    XB, 
+    XC,
+    XD,
+    XE,
+    XF,
     Rgb(u8, u8, u8),
     Rgba(u8, u8, u8, u8)
 }
@@ -276,22 +260,22 @@ impl Color {
     
     pub fn to_rgb(self) -> ColorRgba {
         match self {
-            Self::Color0 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x0]),
-            Self::Color1 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x1]),
-            Self::Color2 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x2]),
-            Self::Color3 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x3]),
-            Self::Color4 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x4]),
-            Self::Color5 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x5]),
-            Self::Color6 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x6]),
-            Self::Color7 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x7]),
-            Self::Color8 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x8]),
-            Self::Color9 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x9]),
-            Self::ColorA => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xA]),
-            Self::ColorB => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xB]),
-            Self::ColorC => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xC]),
-            Self::ColorD => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xD]),
-            Self::ColorE => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xE]),
-            Self::ColorF => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xF]),
+            Self::X0 => ColorRgba::ANSI_0,
+            Self::X1 => ColorRgba::ANSI_1,
+            Self::X2 => ColorRgba::ANSI_2,
+            Self::X3 => ColorRgba::ANSI_3,
+            Self::X4 => ColorRgba::ANSI_4,
+            Self::X5 => ColorRgba::ANSI_5,
+            Self::X6 => ColorRgba::ANSI_6,
+            Self::X7 => ColorRgba::ANSI_7,
+            Self::X8 => ColorRgba::ANSI_8,
+            Self::X9 => ColorRgba::ANSI_9,
+            Self::XA => ColorRgba::ANSI_A,
+            Self::XB => ColorRgba::ANSI_B,
+            Self::XC => ColorRgba::ANSI_C,
+            Self::XD => ColorRgba::ANSI_D,
+            Self::XE => ColorRgba::ANSI_E,
+            Self::XF => ColorRgba::ANSI_F,
             Self::Rgb(r, g, b) => ColorRgba::rgb(r, g, b),
             Self::Rgba(r, g, b, a) => ColorRgba::rgba(r, g, b, a),
         }
@@ -301,7 +285,7 @@ impl Color {
     pub fn from_hex_str(col_str: &str) -> Self {
         match hex_str_to_rgba(col_str) {
             Ok(d) => Self::Rgba(d.0, d.1, d.2, d.3),
-            Err(_) => Self::Color7
+            Err(_) => Self::X7
         } 
     }
 
@@ -463,7 +447,6 @@ pub fn hex_str_bench() -> Result<(), &'static str> {
     Ok(())
 
 }
-
 
 
 #[cfg(test)]
