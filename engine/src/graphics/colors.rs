@@ -447,6 +447,18 @@ impl ColorRgba {
 
 }
 
+impl std::fmt::Display for ColorRgba {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, 
+            "(r: {}, g: {}, b: {}, a: {})", 
+            self.r, 
+            self.g, 
+            self.b, 
+            self.a
+        )
+    }
+}
+
 
 // ------------------------ TESTS AND BENCHMARKS --------------------------- //
 /// # Hex String to Color Benchmark Function

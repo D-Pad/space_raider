@@ -23,8 +23,8 @@ fn test_fn() {
     println!("{}", ships::PLAYER_SHIP_IDLE_1.0);
     use engine::graphics::colors::ColorRgba;
 
-    for c in ColorRgba::default_color_array() {
-
+    for c in ColorRgba::DEFAULT_COLOR_ARRAY {
+        println!("{c}");
     }
 
 }
