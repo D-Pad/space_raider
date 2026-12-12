@@ -45,6 +45,9 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
     let mut string_buffer: [u8;8] = [255;8];
     let mut buffer_index: usize = 0;
 
+    // State tracking variables
+    let mut is_recording: bool = false;
+
     let mut r: u8;
     let mut g: u8;
     let mut b: u8;
@@ -75,6 +78,10 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
         // Allow # signs
         if hex_byte_value == 255 && !symbol_allowed(c) {
             panic!("Invalid hex character");
+        }
+
+        if is_recording && c == b'#' {
+            panic!("Found non hex character while parsing hex color string"); 
         }
 
         // Process buffer on newline, or at end of file
@@ -126,11 +133,15 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 
             color_arr[color_index] = (r, g, b, a);
             color_index += 1;
-            buffer_index = 0;     
+            buffer_index = 0;
+            is_recording = false;
         
         }
 
         else if is_valid_hex {
+            if !is_recording {
+                is_recording = true;
+            }
             string_buffer[buffer_index] = hex_byte_value;
             buffer_index += 1;
         }
@@ -411,6 +422,27 @@ impl ColorRgba {
     pub const ANSI_F: Self = {
         let (r, g, b, _) = COLOR_DEFINITIONS[0xF];
         Self { r, g, b, a: 255 }
+    };
+
+    pub const DEFAULT_COLOR_ARRAY: [Self;16] = {
+        [
+            Self::ANSI_0,
+            Self::ANSI_1,
+            Self::ANSI_2,
+            Self::ANSI_3,
+            Self::ANSI_4,
+            Self::ANSI_5,
+            Self::ANSI_6,
+            Self::ANSI_7,
+            Self::ANSI_8,
+            Self::ANSI_9,
+            Self::ANSI_A,
+            Self::ANSI_B,
+            Self::ANSI_C,
+            Self::ANSI_D,
+            Self::ANSI_E,
+            Self::ANSI_F,
+        ]
     };
 
 }
