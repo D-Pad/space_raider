@@ -1,68 +1,140 @@
 use raylib::prelude::Color as RaylibColor;
 
 
-const NUM_ROWS: usize = 16;
-const NUM_COLUMNS: usize = 8;
-
-const VALUES: [ColorRgba;16] = {
+const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 
     let file_contents = include_bytes!("hex_colors.txt");
-    let mut arr: [ColorRgba;NUM_ROWS] = [ColorRgba::WHITE;NUM_ROWS]; 
+    let mut color_arr = [(0, 0, 0, 0);16]; 
     let num_bytes = file_contents.len();
+    let mut color_index: usize = 0;
 
-    let mut string_buffer: [u8;8] = [0;8];
+    // Create a variable for tracking byte index.
     let mut byte_index: usize = 0;
+   
+    // Buffer for storing hex string values
+    let mut string_buffer: [u8;8] = [255;8];
     let mut buffer_index: usize = 0;
 
-    loop {
-  
+    let mut r: u8;
+    let mut g: u8;
+    let mut b: u8;
+    let mut a: u8;
+
+    // Local functions
+    const fn double_val(x: u8, y: u8) -> u8 {
+        (x * 16) + y
+    }
+
+    const fn single_hex_val(x: u8) -> u8 {
+        double_val(x, x) 
+    }
+
+    const fn zero_to_nine(n: u8) -> bool {
+        48 <= n && n <= 57 
+    }
+
+    const fn a_to_f(n: u8) -> bool {
+        (65 <= n && n <= 70) || (97 <= n && n <= 102)
+    }
+
+    while byte_index < num_bytes {
+ 
         let c = file_contents[byte_index];
+        let is_zero_through_nine = zero_to_nine(c);
+        let is_a_to_f = a_to_f(c);
+
+        let is_newline: bool = c == 10;
+
+        let hex_byte_value: u8 = {
+            if is_zero_through_nine {
+                c - 48
+            }
+            else if is_a_to_f {
+                if c <= 70 {
+                    c - 55
+                }
+                else {
+                    c - 87 
+                }
+            }
+            else if c == 35 || c == 10 {
+                255 
+            }
+            else {
+                panic!("Invalid hex character");
+            }
+        };
+            
+
+        // Process buffer on newline, or at end of file
+        let end_of_file: bool = byte_index == num_bytes - 1;
+        let final_char: bool = buffer_index == 8;
+        if is_newline || end_of_file || final_char {
+            
+            match buffer_index {
+                
+                3 => {
+                    r = single_hex_val(string_buffer[0]);
+                    g = single_hex_val(string_buffer[1]);
+                    b = single_hex_val(string_buffer[2]);
+                    a = 255; 
+                },
+
+                4 => {
+                    r = single_hex_val(string_buffer[0]);
+                    g = single_hex_val(string_buffer[1]);
+                    b = single_hex_val(string_buffer[2]);
+                    a = single_hex_val(string_buffer[3]);
+                },
+
+                6 => {
+                    r = double_val(string_buffer[0], string_buffer[1]);
+                    g = double_val(string_buffer[2], string_buffer[3]);
+                    b = double_val(string_buffer[4], string_buffer[5]);
+                    a = 255;
+                },
+
+                8 => {
+                    r = double_val(string_buffer[0], string_buffer[1]);
+                    g = double_val(string_buffer[2], string_buffer[3]);
+                    b = double_val(string_buffer[4], string_buffer[5]);
+                    a = double_val(string_buffer[6], string_buffer[7]);
+                },
+
+                _ => {
+                    panic!("Invalid number of hex characters");
+                }
+            }
+
+            // Reset the buffer
+            let mut i: usize = 0;
+            while i < string_buffer.len() {
+                string_buffer[i] = 255;
+                i += 1;
+            }
+
+            color_arr[color_index] = (r, g, b, a);
+            color_index += 1;
+            buffer_index = 0;     
         
-        if c == 35 {
-            continue;
         }
 
-        else if c == 10 {
-            // process buffer here
+        else if is_zero_through_nine || is_a_to_f {
+            string_buffer[buffer_index] = hex_byte_value;
+            buffer_index += 1;
         }
+
+        else if hex_byte_value < 255 {
+            panic!("Invalid hex character detected"); 
+        } 
 
         byte_index += 1;
-        if byte_index >= num_bytes {
-            break;
-        }
-
-        string_buffer[buffer_index] = c;
-        buffer_index += 1;
 
     };
 
-    arr
+    color_arr
 
 };
-
-
-
-
-
-// Change this later to load from a config file 
-const CUSTOM_COLORS: [&'static str; 16] = [
-    "#000",     // 0 Black 
-    "#F00",     // 1 Red
-    "#0F0",     // 2 Green
-    "#FF0",     // 3 Yellow 
-    "#00F",     // 4 Blue
-    "#F0F",     // 5 Magenta
-    "#0FF",     // 6 Cyan
-    "#FFF",     // 7 White
-    "#333",     // 8 Dark Gray 
-    "#E2725B",  // 9 Terracotta 
-    "#B1FF00",  // A Lime 
-    "#FFD700",  // B Gold 
-    "#007DFF",  // C Sky Blue
-    "#FC4AFF",  // D Pink 
-    "#00FFD5",  // E Teal 
-    "#EEE",     // F Light Gray
-];
 
 
 // Hex value lookup for converting hex strings to text
@@ -98,21 +170,39 @@ pub enum ColorError {
 }
 
 
-pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
-
+fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
     // Convert string characters into numbers (or byte slice)
     let string_bytes = s.as_bytes();
-    if string_bytes.is_empty() {
+    hex_arr_to_rgba(&string_bytes)
+}
+
+/// # Hex Array to RGBA values
+/// Takes a reference to a u8 array and converts it into RGBA values.
+///
+/// ## Arguments 
+/// ### arr: 
+/// A byte slice to be converted into RGBA values. Usually taken from a string
+/// of hex characters. 
+/// **Example**:
+/// ```
+/// let hex_string: &'static u8 = "#FF1100";
+/// let arr: &[u8] = hex_string.as_bytes();
+/// let _ = hex_arr_to_rgba(arr);
+/// ```
+fn hex_arr_to_rgba(arr: &[u8]) -> Result<(u8, u8, u8, u8), ColorError> {
+
+    // Convert string characters into numbers (or byte slice)
+    if arr.is_empty() {
         return Err(ColorError::BadHexString("No value provided"));
     }
  
     // Skip the pound sign if it's in the string
     let digits: &[u8];
-    if let Some(b'#') = string_bytes.iter().next() {
-        digits = &string_bytes[1..];
+    if let Some(b'#') = arr.iter().next() {
+        digits = &arr[1..];
     }
     else {
-        digits = &string_bytes;
+        digits = &arr;
     }
    
     // Get the length of the string.
@@ -162,22 +252,22 @@ pub fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
 
 
 pub enum Color {
-    Black,
-    Red,
-    Green,
-    Yellow, 
-    Blue,
-    Magenta,
-    Cyan,
-    White,
-    DarkGray,
-    Terecotta,
-    Lime,
-    Gold,
-    SkyBlue,
-    Pink,
-    Teal,
-    LightGray,
+    Color0,
+    Color1,
+    Color2,
+    Color3, 
+    Color4,
+    Color5,
+    Color6,
+    Color7,
+    Color8,
+    Color9,
+    ColorA,
+    ColorB, 
+    ColorC,
+    ColorD,
+    ColorE,
+    ColorF,
     Rgb(u8, u8, u8),
     Rgba(u8, u8, u8, u8)
 }
@@ -185,123 +275,33 @@ pub enum Color {
 impl Color {
     
     pub fn to_rgb(self) -> ColorRgba {
-        
         match self {
-           
-            // Default colors
-            Color::Black => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x0]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::BLACK 
-                }
-            },
-            Color::Red => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x1]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::RED 
-                }
-            },
-            Color::Green => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x2]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::GREEN 
-                }
-            },
-            Color::Yellow => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x3]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::YELLOW 
-                }
-            },
-            Color::Blue => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x4]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::BLUE 
-                }
-            },
-            Color::Magenta => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x5]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::MAGENTA 
-                }
-            },
-            Color::Cyan => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x6]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::MAGENTA 
-                }
-            },
-            Color::White => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x7]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::WHITE
-                }
-            },
-            Color::DarkGray => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x8]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::DARK_GRAY
-                }
-            },
-            Color::Terecotta => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0x9]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::TERRACOTTA
-                }
-            },
-            Color::Lime => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xA]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::LIME
-                }
-            },
-            Color::Gold => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xB]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::GOLD
-                }
-            },
-            Color::SkyBlue => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xC]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::SKY_BLUE
-                }
-            },
-            Color::Pink => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xD]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::PINK
-                }
-            },
-            Color::Teal => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xE]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::TEAL
-                }
-            },
-            Color::LightGray => {
-                match hex_str_to_rgba(CUSTOM_COLORS[0xF]) {
-                    Ok(v) => ColorRgba::from_tuple((v.0, v.1, v.2, v.3)),
-                    Err(_) => ColorRgba::LIGHT_GRAY
-                }
-            },
-
-            // Custom colors
-            Color::Rgb(r, g, b) => ColorRgba {
-                r, g, b, a: 255
-            },
-            Color::Rgba(r, g, b, a) => ColorRgba {
-                r, g, b, a
-            }
-        } 
-
-    } 
+            Self::Color0 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x0]),
+            Self::Color1 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x1]),
+            Self::Color2 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x2]),
+            Self::Color3 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x3]),
+            Self::Color4 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x4]),
+            Self::Color5 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x5]),
+            Self::Color6 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x6]),
+            Self::Color7 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x7]),
+            Self::Color8 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x8]),
+            Self::Color9 => ColorRgba::from_tuple(COLOR_DEFINITIONS[0x9]),
+            Self::ColorA => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xA]),
+            Self::ColorB => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xB]),
+            Self::ColorC => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xC]),
+            Self::ColorD => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xD]),
+            Self::ColorE => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xE]),
+            Self::ColorF => ColorRgba::from_tuple(COLOR_DEFINITIONS[0xF]),
+            Self::Rgb(r, g, b) => ColorRgba::rgb(r, g, b),
+            Self::Rgba(r, g, b, a) => ColorRgba::rgba(r, g, b, a),
+        }
+    }
 
     // Returns a Color::Rgba enum variant from a hex string  
     pub fn from_hex_str(col_str: &str) -> Self {
         match hex_str_to_rgba(col_str) {
             Ok(d) => Self::Rgba(d.0, d.1, d.2, d.3),
-            Err(_) => Self::WHITE
+            Err(_) => Self::Color7
         } 
     }
 
@@ -318,7 +318,17 @@ pub struct ColorRgba {
 impl ColorRgba {
   
     pub fn from_tuple(rgba_vals: (u8, u8, u8, u8)) -> Self {
-        Self { r: rgba_vals.0, g: rgba_vals.1, b: rgba_vals.2, a: rgba_vals.3 }
+        Self { 
+            r: rgba_vals.0, 
+            g: rgba_vals.1, 
+            b: rgba_vals.2, 
+            a: rgba_vals.3 
+        }
+    }
+
+    pub fn from_hex_str(hex_str: &str) -> Result<Self, ColorError> {
+        let vals = hex_str_to_rgba(hex_str)?;
+        Ok(Self::from_tuple(vals))
     }
 
     pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self {
@@ -339,25 +349,121 @@ impl ColorRgba {
     }
 
     // Constant colors
-    pub const BLACK: Self = Self { r: 0,   g: 0,   b: 0,   a: 255 };
-    pub const RED: Self = Self { r: 170, g: 0,   b: 0,   a: 255 };
-    pub const GREEN: Self = Self { r: 0,   g: 170, b: 0,   a: 255 };
-    pub const YELLOW: Self = Self { r: 170, g: 85,  b: 0,   a: 255 };
-    pub const BLUE: Self = Self { r: 0,   g: 0,   b: 170, a: 255 };
-    pub const MAGENTA: Self = Self { r: 170, g: 0,   b: 170, a: 255 };
-    pub const CYAN: Self = Self { r: 0,   g: 170, b: 170, a: 255 };
-    pub const WHITE: Self = Self { r: 170, g: 170, b: 170, a: 255 };
+    pub const ANSI_0: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x0];
+        Self { r, g, b, a: 255 }
+    };
 
-    pub const DARK_GRAY: Self = Self { r: 85,  g: 85,  b: 85,  a: 255 };
-    pub const TERRACOTTA: Self = Self { r: 204, g: 78,  b: 54,  a: 255 };
-    pub const LIME: Self = Self { r: 85,  g: 255, b: 85,  a: 255 };
-    pub const GOLD: Self = Self { r: 255, g: 215, b: 0,   a: 255 };
-    pub const SKY_BLUE: Self = Self { r: 85,  g: 170, b: 255, a: 255 };
-    pub const PINK: Self = Self { r: 255, g: 105, b: 180, a: 255 };
-    pub const TEAL: Self = Self { r: 0,   g: 128, b: 128, a: 255 };
-    pub const LIGHT_GRAY: Self = Self { r: 211, g: 211, b: 211, a: 255 };
+    pub const ANSI_1: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x1];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_2: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x2];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_3: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x3];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_4: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x4];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_5: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x5];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_6: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x6];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_7: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x7];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_8: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x8];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_9: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0x9];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_A: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xA];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_B: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xB];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_C: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xC];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_D: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xD];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_E: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xE];
+        Self { r, g, b, a: 255 }
+    };
+
+    pub const ANSI_F: Self = {
+        let (r, g, b, _) = COLOR_DEFINITIONS[0xF];
+        Self { r, g, b, a: 255 }
+    };
 
 }
+
+
+// ------------------------ TESTS AND BENCHMARKS --------------------------- //
+/// # Hex String to Color Benchmark Function
+/// Benchmark functions are used by the benchmark crate.
+pub fn hex_str_bench() -> Result<(), &'static str> {
+   
+    const TEST_STRINGS: [&'static str; 8] = [
+        "#FF1100",
+        "#77DD22CC",
+        "#39A",
+        "#B8C4",
+        "9944DD",
+        "33AA99FF",
+        "C91",
+        "D89F"
+    ];
+
+    let start = std::time::Instant::now();
+    for _ in 0..0xFFFF {
+        for s in TEST_STRINGS {
+            if let Err(_) = hex_str_to_rgba(s) {
+                return Err("hex_str_bench: Encountered error on benchmark")
+            }
+        }
+    }
+    let end: std::time::Duration = start.elapsed();
+    
+    println!("HEX string to color bench result: {end:?}"); 
+
+    Ok(())
+
+}
+
 
 
 #[cfg(test)]
@@ -369,7 +475,7 @@ mod tests {
     fn color_enum_to_color_rgb() {
    
         // Create an enum, then convert it into a struct 
-        let col: Color = Color::WHITE;
+        let col: Color = Color::White;
         let rgb: ColorRgba = col.to_rgb();
         assert_eq!(rgb.r, 255);
         assert_eq!(rgb.g, 255);

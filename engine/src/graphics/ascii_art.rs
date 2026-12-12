@@ -1,8 +1,3 @@
-use crate::graphics::colors::{
-    hex_str_to_rgba,
-    HEX_VALS
-};
-
 
 pub enum AsciiAnimationError {
     InvalidIndex(&'static str),
@@ -32,7 +27,7 @@ impl AsciiFrame {
         let lines: Vec<&'static str> = self.image.lines().collect(); 
         let color_map: Vec<&'static str> = self.color_map.lines().collect(); 
         let color_map_length = color_map.len(); 
-        let mut last_color_code: char = ' ';
+        let last_color_code: char = ' ';
 
         for (i, line) in lines.iter().enumerate() {
             
@@ -47,7 +42,10 @@ impl AsciiFrame {
                     
                     if n < color_line.len() {
                         if ch != last_color_code {
-                            let ansi = format!("\x1b[38;2;{};{};{}m"); 
+                            let ansi = format!(
+                                "\x1b[38;2;{};{};{}m",
+                                0, 200, 255 
+                            ); 
                             color_string.push_str(&ansi);
                         }
                     } 

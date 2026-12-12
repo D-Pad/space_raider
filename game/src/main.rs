@@ -14,14 +14,12 @@ use state_mgmt::*;
 // For testing
 use engine::{
     benches as engine_bench,
-    graphics, 
     interface::*
 };
 
 fn test_fn() {
 
     use ascii_objects::ships;
-
     println!("{}", ships::PLAYER_SHIP_IDLE_1.0);
 
 }

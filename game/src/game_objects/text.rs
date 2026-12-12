@@ -39,7 +39,7 @@ impl GameText {
     }
 
     pub fn plain(text: &'static str) -> Self {
-        Self::new(text, Color::WHITE, FontSize::MEDIUM)
+        Self::new(text, Color::Color7, FontSize::MEDIUM)
     }
 
 }
