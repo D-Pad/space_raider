@@ -5,6 +5,7 @@ pub enum AsciiAnimationError {
 }
 
 
+#[derive(Clone, Copy)]
 struct AsciiFrame {
     image: &'static str,
     color_map: &'static str,
@@ -19,6 +20,14 @@ impl AsciiFrame {
         n_frames_active: u32
     ) -> Self {
         Self { image, color_map, n_frames_active }
+    }
+
+    fn empty() -> Self {
+        Self { image: "", color_map: "", n_frames_active: 0 }
+    }
+
+    fn from_raw(raw_data: (u32, &'static str, &'static str)) -> Self {
+        Self::new(raw_data.2, raw_data.1, raw_data.0)
     }
 
     fn to_ansi_color_string(self) -> String {
@@ -108,28 +117,46 @@ impl AsciiFrame {
 /// this value will be set back to 0, and the next frame is loaded. Value also
 /// gets reset when a new set of active frames are loaded (such as when 
 /// swapping from moving-left to moving-right animations).
-pub struct AsciiArt<'a> {
-    frames: &'a[AsciiFrame],
-    active_frames: &'a[AsciiFrame],
+pub struct AsciiArt<const N: usize> {
+    frames: [AsciiFrame;N],
     current_frame_index: usize,
     max_frame_index: usize,
     animation_frame_timer: u32,
 }
 
-impl<'a> AsciiArt<'a> {
+impl<const N: usize> AsciiArt<N> {
     
-    pub fn new(frames: &'a[AsciiFrame], start: usize, end: usize) -> Self {
+    pub fn new(
+        frame_data: [(u32, &'static str, &'static str);N], 
+        start: usize, 
+        end: usize
+    ) -> Self {
+        
+        let mut frames: [AsciiFrame;N] = [AsciiFrame::empty();N];
+        for (i, f) in frame_data.iter().enumerate() {
+            frames[i] = AsciiFrame::new(f.1, f.2, f.0);
+        }
+
         Self { 
             frames, 
-            active_frames: &frames[start..(end + 1)],
-            current_frame_index: 0,
+            current_frame_index: start,
             max_frame_index: end,
             animation_frame_timer: 0
         } 
+    
+    }
+
+    pub fn empty() -> Self {
+        Self {
+            frames: [AsciiFrame::empty();N],
+            current_frame_index: 0,
+            max_frame_index: 1,
+            animation_frame_timer: 1
+        }
     }
 
     pub fn current_frame(&self) -> &AsciiFrame {
-        &self.active_frames[self.current_frame_index]
+        &self.frames[self.current_frame_index]
     }
 
     pub fn set_animation_frames(
@@ -147,7 +174,8 @@ impl<'a> AsciiArt<'a> {
                 "Animation frame 'end' index would be out of bounds"))
         }
         else {
-            self.active_frames = &self.frames[start..(end + 1)]; 
+            self.current_frame_index = start;
+            self.max_frame_index = end;
             Ok(()) 
         }
 
@@ -170,14 +198,14 @@ impl<'a> AsciiArt<'a> {
 
     }
 
-
-
 }
 
 
-pub fn animation_preview(frames: &[(&'static str, &'static str)]) {
+pub fn animation_preview(frame_stack: &[(u32, &'static str, &'static str)]) {
 
-    
+    for frame in frame_stack {
+        println!("{}", frame.0);
+    } 
 
 }
 

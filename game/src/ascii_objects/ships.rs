@@ -1,6 +1,39 @@
+use engine::{
+    graphics::{
+        ascii_art::{
+            AsciiArt,
+        }
+    }
+};
 
 
-pub const PLAYER_SHIP_IDLE_1: (&'static str, &'static str) = (r#"
+pub struct PlayerShip {
+    animations: AsciiArt<3>, 
+}
+
+impl PlayerShip {
+
+    pub fn new() -> Self {
+
+        let frame_data: [(u32, &'static str, &'static str); 3] = [
+            // Idle animations 
+            PLAYER_SHIP_IDLE_1, 
+            PLAYER_SHIP_IDLE_2, 
+            PLAYER_SHIP_IDLE_3
+        
+            // Other animation frames here
+        ];
+
+        Self { animations: AsciiArt::new(frame_data, 0, 2) }
+
+    }
+
+}
+
+
+pub const PLAYER_SHIP_IDLE_1: (u32, &'static str, &'static str) = (
+10,
+r#"
         /\        
    |   /::\   |   
   /^\  |::|  /^\  
@@ -28,7 +61,9 @@ r#"
 "#);
 
 
-pub const PLAYER_SHIP_IDLE_2: (&'static str, &'static str) = (r#"
+pub const PLAYER_SHIP_IDLE_2: (u32, &'static str, &'static str) = (
+10,
+r#"
         /\        
    |   /::\   |   
   /^\  |::|  /^\  
@@ -56,7 +91,9 @@ r#"
 "#);
 
                                                                                     
-pub const PLAYER_SHIP_IDLE_3: (&'static str, &'static str) = (r#"
+pub const PLAYER_SHIP_IDLE_3: (u32, &'static str, &'static str) = (
+10,
+r#"
         /\        
    |   /::\   |   
   /^\  |::|  /^\  

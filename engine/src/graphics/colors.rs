@@ -33,7 +33,7 @@ pub const HEX_VALS: [u8; 256] = {
 /// Colors 0-F are read from the text file that contains hex color strings
 const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 
-    let file_contents = include_bytes!("hex_colors.txt");
+    let file_contents = include_bytes!("../../System_Settings.txt");
     let num_bytes = file_contents.len();
     let mut color_arr = [(0, 0, 0, 0);16]; 
     let mut color_index: usize = 0;
