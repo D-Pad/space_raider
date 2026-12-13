@@ -21,10 +21,10 @@ fn test_fn() {
 
     use ascii_objects::ships;
     println!("{}", ships::PLAYER_SHIP_IDLE_1.0);
-    use engine::graphics::colors::ColorRgba;
+    use engine::graphics::colors::Color;
 
-    for c in ColorRgba::DEFAULT_COLOR_ARRAY {
-        println!("{c}");
+    for c in Color::DEFAULT_COLOR_ARRAY {
+        println!("{}", c.to_rgb());
     }
 
 }

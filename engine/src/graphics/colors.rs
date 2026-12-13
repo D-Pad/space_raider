@@ -300,6 +300,27 @@ impl Color {
         } 
     }
 
+    pub const DEFAULT_COLOR_ARRAY: [Self;16] = {
+        [
+            Color::X0,
+            Color::X1,
+            Color::X2,
+            Color::X3,
+            Color::X4,
+            Color::X5,
+            Color::X6,
+            Color::X7,
+            Color::X8,
+            Color::X9,
+            Color::XA,
+            Color::XB,
+            Color::XC,
+            Color::XD,
+            Color::XE,
+            Color::XF,
+        ]
+    };
+
 }
 
 
