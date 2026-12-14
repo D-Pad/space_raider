@@ -8,7 +8,7 @@ use engine::{
 
 
 pub struct PlayerShip {
-    animations: AsciiArt<3>, 
+    animator: AsciiArt<3>, 
 }
 
 impl PlayerShip {
@@ -24,7 +24,7 @@ impl PlayerShip {
             // Other animation frames here
         ];
 
-        Self { animations: AsciiArt::new(frame_data, 0, 2) }
+        Self { animator: AsciiArt::new(frame_data, 0, 2) }
 
     }
 

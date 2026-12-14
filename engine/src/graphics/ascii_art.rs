@@ -19,11 +19,19 @@ impl AsciiFrame {
         color_map: &'static str, 
         n_frames_active: u32
     ) -> Self {
-        Self { image, color_map, n_frames_active }
+        Self { 
+            image, 
+            color_map, 
+            n_frames_active 
+        }
     }
 
     fn empty() -> Self {
-        Self { image: "", color_map: "", n_frames_active: 0 }
+        Self { 
+            image: "", 
+            color_map: "", 
+            n_frames_active: 0 
+        }
     }
 
     fn from_raw(raw_data: (u32, &'static str, &'static str)) -> Self {
@@ -54,7 +62,7 @@ impl AsciiFrame {
                             let ansi = format!(
                                 "\x1b[38;2;{};{};{}m",
                                 0, 200, 255 
-                            ); 
+                            );
                             color_string.push_str(&ansi);
                         }
                     } 
@@ -201,9 +209,9 @@ impl<const N: usize> AsciiArt<N> {
 }
 
 
-pub fn animation_preview(frame_stack: &[(u32, &'static str, &'static str)]) {
+pub fn animation_preview<const N: usize>(frame_stack: &AsciiArt<N>) {
 
-    for frame in frame_stack {
+    for frame in frame_stack.frames {
         println!("{}", frame.0);
     } 
 

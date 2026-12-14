@@ -161,7 +161,8 @@ const COLOR_DEFINITIONS: [(u8, u8, u8, u8);16] = {
 
 // --------------------------- Run time functions -------------------------- //
 pub enum ColorError {
-    BadHexString(&'static str)
+    BadHexString(&'static str),
+    InvalidInteger(&'static str)
 }
 
 
@@ -290,6 +291,34 @@ impl Color {
             Self::Rgb(r, g, b) => ColorRgba::rgb(r, g, b),
             Self::Rgba(r, g, b, a) => ColorRgba::rgba(r, g, b, a),
         }
+    }
+
+    pub fn from_int(n: u8) -> Result<Self, ColorError> {
+        
+        Ok(match n {
+            0x0 => Self::X0,
+            0x1 => Self::X1,
+            0x2 => Self::X2,
+            0x3 => Self::X3,
+            0x4 => Self::X4,
+            0x5 => Self::X5,
+            0x6 => Self::X6,
+            0x7 => Self::X7,
+            0x8 => Self::X8,
+            0x9 => Self::X9,
+            0xA => Self::XA,
+            0xB => Self::XB,
+            0xC => Self::XC,
+            0xD => Self::XD,
+            0xE => Self::XE,
+            0xF => Self::XF,
+            _ => {
+                return Err(ColorError::InvalidInteger(
+                    "Integer must be between 0 through 15 (inclusive)"
+                ))
+            }
+        })
+
     }
 
     // Returns a Color::Rgba enum variant from a hex string  
