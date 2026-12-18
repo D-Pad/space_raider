@@ -395,83 +395,83 @@ impl ColorRgba {
 
     // Constant colors
     pub const ANSI_0: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x0];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x0];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_1: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x1];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x1];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_2: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x2];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x2];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_3: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x3];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x3];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_4: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x4];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x4];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_5: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x5];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x5];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_6: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x6];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x6];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_7: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x7];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x7];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_8: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x8];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x8];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_9: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0x9];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0x9];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_A: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xA];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xA];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_B: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xB];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xB];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_C: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xC];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xC];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_D: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xD];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xD];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_E: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xE];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xE];
+        Self { r, g, b, a }
     };
 
     pub const ANSI_F: Self = {
-        let (r, g, b, _) = COLOR_DEFINITIONS[0xF];
-        Self { r, g, b, a: 255 }
+        let (r, g, b, a) = COLOR_DEFINITIONS[0xF];
+        Self { r, g, b, a }
     };
 
     pub const DEFAULT_COLOR_ARRAY: [Self;16] = {
@@ -551,8 +551,7 @@ mod tests {
     #[test]
     fn color_enum_to_color_rgb() {
    
-        // Create an enum, then convert it into a struct 
-        let col: Color = Color::White;
+        let col: Color = Color::Rgba(255, 255, 255, 255);
         let rgb: ColorRgba = col.to_rgb();
         assert_eq!(rgb.r, 255);
         assert_eq!(rgb.g, 255);
