@@ -1,7 +1,7 @@
 use crate::state_mgmt::game_state::GameState;
 use engine::rendering::{
     start_new_scene,
-    drawables::DrawableObject
+    game_objects::GenericObject 
 };
 
 

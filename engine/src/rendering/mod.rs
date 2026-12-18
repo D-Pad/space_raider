@@ -10,7 +10,7 @@ use crate::{
 };
 
 
-pub mod drawables;
+pub mod game_objects;
 pub mod text;
 
 

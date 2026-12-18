@@ -2,20 +2,21 @@ use engine::{
     graphics::{
         ascii_art::{
             AsciiArt,
+            RawAsciiFrame 
         }
     }
 };
 
 
 pub struct PlayerShip {
-    animator: AsciiArt<3>, 
+    pub animator: AsciiArt<3>, 
 }
 
 impl PlayerShip {
 
     pub fn new() -> Self {
 
-        let frame_data: [(u32, &'static str, &'static str); 3] = [
+        let frame_data: [RawAsciiFrame; 3] = [
             // Idle animations 
             PLAYER_SHIP_IDLE_1, 
             PLAYER_SHIP_IDLE_2, 
@@ -31,7 +32,7 @@ impl PlayerShip {
 }
 
 
-pub const PLAYER_SHIP_IDLE_1: (u32, &'static str, &'static str) = (
+pub const PLAYER_SHIP_IDLE_1: RawAsciiFrame = (
 10,
 r#"
         /\        
@@ -61,7 +62,7 @@ r#"
 "#);
 
 
-pub const PLAYER_SHIP_IDLE_2: (u32, &'static str, &'static str) = (
+pub const PLAYER_SHIP_IDLE_2: RawAsciiFrame = (
 10,
 r#"
         /\        
@@ -91,7 +92,7 @@ r#"
 "#);
 
                                                                                     
-pub const PLAYER_SHIP_IDLE_3: (u32, &'static str, &'static str) = (
+pub const PLAYER_SHIP_IDLE_3: RawAsciiFrame = (
 10,
 r#"
         /\        

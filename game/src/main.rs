@@ -14,6 +14,7 @@ use state_mgmt::*;
 // For testing
 use engine::{
     benches as engine_bench,
+    graphics::ascii_art::animation_preview,
     interface::*
 };
 
@@ -22,6 +23,7 @@ fn test_fn() {
     use ascii_objects::ships;
     
     let player_ship = ships::PlayerShip::new();
+    animation_preview(&player_ship.animator);
 
 }
 // ------------------------------------------------------------------------- //

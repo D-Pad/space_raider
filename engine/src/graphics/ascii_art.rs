@@ -5,16 +5,41 @@ pub enum AsciiAnimationError {
 }
 
 
+/// # Raw Ascii Frame
+/// Alias for (n_frames_active, image, color_map) where `n_frames_active: u32`,
+/// `image: &'static str`, and `color_map: &'static str`.
+/// **Example**:
+/// ```
+/// let image:     &'static str = r#"
+///  * 
+/// \|.
+///  |/
+/// "#;
+/// let color_map: &'static str = r#"
+///  1 
+/// 221
+///  22
+/// "#;
+/// let n_frames_active: u32 = 10;
+/// ```
+/// An the image is the raw ascii text, while the "color map" is the color of 
+/// each ASCII character. Colors are hex numbers 0-F. The example image above
+/// would result in a 'flower' shape where the stems are green (color 2) and 
+/// the flower buds are red (color 1)
+pub type RawAsciiFrame = (u32, &'static str, &'static str);
+
+
 #[derive(Clone, Copy)]
-struct AsciiFrame {
+pub struct AsciiFrame {
     image: &'static str,
     color_map: &'static str,
     n_frames_active: u32
 }
 
 impl AsciiFrame {
-    
-    fn new(
+
+    // Initializers
+    pub fn new(
         image: &'static str, 
         color_map: &'static str, 
         n_frames_active: u32
@@ -34,10 +59,16 @@ impl AsciiFrame {
         }
     }
 
-    fn from_raw(raw_data: (u32, &'static str, &'static str)) -> Self {
-        Self::new(raw_data.2, raw_data.1, raw_data.0)
+    // Getter methods 
+    pub fn image(&self) -> &'static str {
+        self.image
     }
 
+    pub fn color_map(&self) -> &'static str {
+        self.color_map
+    }
+
+    // Class methods
     fn to_ansi_color_string(self) -> String {
         
         let mut color_string: String = String::new();
@@ -209,11 +240,22 @@ impl<const N: usize> AsciiArt<N> {
 }
 
 
-pub fn animation_preview<const N: usize>(frame_stack: &AsciiArt<N>) {
+/// # Animation Preview
+/// A simple animation preview function that plays animation frames in a 
+/// terminal. Helpful when designing animations and quickly want to test them
+/// without having to 
+pub fn animation_preview<const N: usize>(ascii_art: &AsciiArt<N>) {
 
-    for frame in frame_stack.frames {
-        println!("{}", frame.0);
+    let ansi_strings: Vec<String> = ascii_art
+        .frames 
+        .iter()
+        .map(|x| x.to_ansi_color_string())
+        .collect();
+
+    for frame in ansi_strings {
+        println!("{}", frame);
     } 
 
 }
+
 
