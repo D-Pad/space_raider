@@ -10,6 +10,7 @@ use crate::{
 };
 
 
+pub mod animator;
 pub mod game_objects;
 pub mod text;
 

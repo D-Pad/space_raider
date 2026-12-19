@@ -1,4 +1,128 @@
+use std::marker::Copy;
 
+
+/* ========================================================================= * 
+ * ------------------------------ MAIN ANIMATOR ---------------------------- *
+ * ========================================================================= */ 
+
+trait FrameData {
+    fn get_max_active_frames(&self) -> u32;
+}
+
+
+pub enum AnimationError {
+    InvalidIndex(&'static str),
+    FrameBuildFailure(&'static str)
+}
+
+
+enum AnimationFrame {
+    Ascii(AsciiFrame),
+    Image(ImageFrame),
+}
+
+impl FrameData for AnimationFrame {
+    fn get_max_active_frames(&self) -> u32 {
+        match self {
+            Self::Ascii(frame) => frame.n_frames_active,
+            Self::Image(frame) => frame.n_frames_active
+        }
+    } 
+}
+
+
+pub struct Animator<const N: usize, T: Copy + FrameData> {
+    frames: [T;N],
+    current_frame_index: usize,
+    max_frame_index: usize,
+    animation_frame_timer: u32,
+}
+
+impl<const N: usize, T: Copy + FrameData> Animator<N, T> {
+    
+//     pub fn new(
+//         frame_data: [(u32, &'static str, &'static str);N], 
+//         start: usize, 
+//         end: usize
+//     ) -> Self {
+//         
+//         let mut frames: [AsciiFrame;N] = [AsciiFrame::empty();N];
+//         for (i, f) in frame_data.iter().enumerate() {
+//             frames[i] = AsciiFrame::new(f.1, f.2, f.0);
+//         }
+// 
+//         Self { 
+//             frames, 
+//             current_frame_index: start,
+//             max_frame_index: end,
+//             animation_frame_timer: 0
+//         } 
+//     
+//     }
+
+//     pub fn empty() -> Self {
+//         Self {
+//             frames: [AsciiFrame::empty();N],
+//             current_frame_index: 0,
+//             max_frame_index: 1,
+//             animation_frame_timer: 1
+//         }
+//     }
+
+    pub fn current_frame(&self) -> &T {
+        &self.frames[self.current_frame_index]
+    }
+
+    pub fn set_animation_frames(
+        &mut self, 
+        start: usize, 
+        end: usize
+    ) -> Result<(), AnimationError> {
+        
+        if start > end {
+            Err(AnimationError::InvalidIndex(
+                "Animation frame 'start' cannot be larger than 'end'"))
+        }
+        else if end > self.frames.len() {
+            Err(AnimationError::InvalidIndex(
+                "Animation frame 'end' index would be out of bounds"))
+        }
+        else {
+            self.current_frame_index = start;
+            self.max_frame_index = end;
+            Ok(()) 
+        }
+
+    }
+
+    pub fn update_animation_frame(&mut self) {
+        
+        let n_frames_active = self.current_frame().get_max_active_frames();
+        
+        if !self.animation_frame_timer < n_frames_active {
+            if self.current_frame_index < self.max_frame_index {
+                self.current_frame_index += 1; 
+            }
+            else {
+                self.current_frame_index = 0;
+            }
+        }
+        
+        self.animation_frame_timer += 1;
+
+    }
+
+}
+
+
+// ========================================================================= //
+
+
+
+
+/* ========================================================================= * 
+ * -------------------------- ASCII ANIMATION TOOLS ------------------------ *
+ * ========================================================================= */ 
 pub enum AsciiAnimationError {
     InvalidIndex(&'static str),
     FrameBuildFailure(&'static str)
@@ -110,13 +234,19 @@ impl AsciiFrame {
 
 }
 
-/// # ASCII Art Struct
+impl FrameData for AsciiFrame {
+    fn get_max_active_frames(&self) -> u32 {
+        self.n_frames_active 
+    }
+}
+
+/// # ASCII Art Animation Struct
 /// Loads a series of ASCII art frames into an object that can keep track 
 /// of it's own animation state and update itself when events are triggered.
 ///
 /// ## Parameters
 /// ### frames: 
-/// An array of `AsciiAnimationFrame` structs for rendering and animating 
+/// An array of `AsciiFrame` structs for rendering and animating 
 /// ASCII art. The animation frame buffer simply stores all sets of animation 
 /// frames. All related frames should be contiguous.
 /// **Example**:
@@ -156,14 +286,9 @@ impl AsciiFrame {
 /// this value will be set back to 0, and the next frame is loaded. Value also
 /// gets reset when a new set of active frames are loaded (such as when 
 /// swapping from moving-left to moving-right animations).
-pub struct AsciiArt<const N: usize> {
-    frames: [AsciiFrame;N],
-    current_frame_index: usize,
-    max_frame_index: usize,
-    animation_frame_timer: u32,
-}
+pub type AsciiAnimation<const N: usize> = Animator<N, AsciiFrame>;
 
-impl<const N: usize> AsciiArt<N> {
+impl<const N: usize> Animator<N, AsciiFrame> {
     
     pub fn new(
         frame_data: [(u32, &'static str, &'static str);N], 
@@ -194,57 +319,79 @@ impl<const N: usize> AsciiArt<N> {
         }
     }
 
-    pub fn current_frame(&self) -> &AsciiFrame {
-        &self.frames[self.current_frame_index]
+}
+
+
+/* ========================================================================= * 
+ * -------------------------- IMAGE ANIMATION TOOLS ------------------------ *
+ * ========================================================================= */ 
+#[derive(Clone, Copy)]
+struct ImageFrame {
+    n_frames_active: u32,
+    image_path: &'static str
+}
+
+impl ImageFrame {
+    
+    fn new(n_frames_active: u32, image_path: &'static str) -> Self {
+        Self { n_frames_active, image_path }
     }
 
-    pub fn set_animation_frames(
-        &mut self, 
+    fn empty() -> Self {
+        Self { n_frames_active: 0, image_path: "" }
+    }
+
+}
+
+impl FrameData for ImageFrame {
+    fn get_max_active_frames(&self) -> u32 {
+        self.n_frames_active
+    }
+}
+
+/// **NOT YET IMPLEMENTED** 
+/// # Image Based Animation Struct
+/// Loads a series of sprite based frames into an object that can keep track 
+/// of it's own animation state and update itself when events are triggered.
+pub type SpriteAnimation<const N: usize> = Animator<N, ImageFrame>;
+
+impl<const N: usize> Animator<N, ImageFrame> {
+    
+    pub fn new(
+        // (frames_active: u32, image_path: &'static str)
+        frame_data: [(u32, &'static str);N], 
         start: usize, 
         end: usize
-    ) -> Result<(), AsciiAnimationError> {
+    ) -> Self {
         
-        if start > end {
-            Err(AsciiAnimationError::InvalidIndex(
-                "Animation frame 'start' cannot be larger than 'end'"))
-        }
-        else if end > self.frames.len() {
-            Err(AsciiAnimationError::InvalidIndex(
-                "Animation frame 'end' index would be out of bounds"))
-        }
-        else {
-            self.current_frame_index = start;
-            self.max_frame_index = end;
-            Ok(()) 
+        let mut frames: [ImageFrame;N] = [ImageFrame::empty();N];
+        
+        for (i, f) in frame_data.iter().enumerate() {
+            frames[i] = ImageFrame::new(f.0, f.1);
         }
 
+        Self { 
+            frames, 
+            current_frame_index: start,
+            max_frame_index: end,
+            animation_frame_timer: 0
+        } 
+    
     }
 
-    pub fn update_animation_frame(&mut self) {
-        
-        let animation_frame = self.current_frame();
-        
-        if !self.animation_frame_timer < animation_frame.n_frames_active {
-            if self.current_frame_index < self.max_frame_index {
-                self.current_frame_index += 1; 
-            }
-            else {
-                self.current_frame_index = 0;
-            }
+    pub fn empty() -> Self {
+        Self {
+            frames: [ImageFrame::empty();N],
+            current_frame_index: 0,
+            max_frame_index: 1,
+            animation_frame_timer: 1
         }
-        
-        self.animation_frame_timer += 1;
-
     }
 
 }
 
 
-/// # Animation Preview
-/// A simple animation preview function that plays animation frames in a 
-/// terminal. Helpful when designing animations and quickly want to test them
-/// without having to 
-pub fn animation_preview<const N: usize>(ascii_art: &AsciiArt<N>) {
+pub fn animation_preview<const N: usize>(ascii_art: &AsciiAnimation<N>) {
 
     let ansi_strings: Vec<String> = ascii_art
         .frames 

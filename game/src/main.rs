@@ -14,7 +14,7 @@ use state_mgmt::*;
 // For testing
 use engine::{
     benches as engine_bench,
-    graphics::ascii_art::animation_preview,
+    rendering::animator::animation_preview,
     interface::*
 };
 

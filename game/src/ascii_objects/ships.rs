@@ -1,7 +1,7 @@
 use engine::{
-    graphics::{
-        ascii_art::{
-            AsciiArt,
+    rendering::{
+        animator::{
+            AsciiAnimation,
             RawAsciiFrame 
         }
     }
@@ -9,7 +9,7 @@ use engine::{
 
 
 pub struct PlayerShip {
-    pub animator: AsciiArt<3>, 
+    pub animator: AsciiAnimation<3>, 
 }
 
 impl PlayerShip {
@@ -25,7 +25,7 @@ impl PlayerShip {
             // Other animation frames here
         ];
 
-        Self { animator: AsciiArt::new(frame_data, 0, 2) }
+        Self { animator: AsciiAnimation::new(frame_data, 0, 2) }
 
     }
 
