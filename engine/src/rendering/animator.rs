@@ -1,4 +1,9 @@
-use std::marker::Copy;
+use std::{
+    marker::Copy,
+    thread::sleep,
+    time::Duration
+};
+use crate::graphics::colors::Color;
 
 
 /* ========================================================================= * 
@@ -168,11 +173,17 @@ impl AsciiFrame {
         color_map: &'static str, 
         n_frames_active: u32
     ) -> Self {
+
+        if image.lines().count() != color_map.lines().count() {
+            panic!("'image' and 'color_map' strings are different lengths");
+        };
+
         Self { 
             image, 
             color_map, 
             n_frames_active 
         }
+    
     }
 
     fn empty() -> Self {
@@ -196,35 +207,56 @@ impl AsciiFrame {
     fn to_ansi_color_string(self) -> String {
         
         let mut color_string: String = String::new();
-        let lines: Vec<&'static str> = self.image.lines().collect(); 
+        let image_lines: Vec<&'static str> = self.image.lines().collect(); 
         let color_map: Vec<&'static str> = self.color_map.lines().collect(); 
-        let color_map_length = color_map.len(); 
-        let last_color_code: char = ' ';
+        let mut last_color_code: char = ' ';
 
-        for (i, line) in lines.iter().enumerate() {
-            
+        for (i, line) in image_lines.iter().enumerate() {
+        
+            let color_map_line = color_map.get(i);
+
             for (n, ch) in line.chars().enumerate() {
-                
-                if i < color_map_length {
-                    
-                    let color_line = match color_map.get(i) {
-                        Some(l) => l,
-                        None => ""
-                    };
-                    
-                    if n < color_line.len() {
-                        if ch != last_color_code {
-                            let ansi = format!(
-                                "\x1b[38;2;{};{};{}m",
-                                0, 200, 255 
-                            );
-                            color_string.push_str(&ansi);
-                        }
-                    } 
-                
+
+                let color_line = match color_map_line {
+                    Some(l) => l,
+                    None => ""
+                };
+              
+                let color_char = match color_line.chars().nth(n) {
+                    Some(c) => c,
+                    None => ' '
+                };
+
+                if ch.is_whitespace() || color_char == ' ' {
+                    color_string.push_str("\x1b[0m");
+                    last_color_code = ' '; 
                 }
-            
-            } 
+
+                else if n < color_line.len() && color_char != last_color_code {
+                    
+                    if let Ok(c) = Color::from_char(color_char) {
+                        
+                        let col = c.to_rgb().to_tuple();
+                        let ansi = format!(
+                            "\x1b[38;2;{};{};{}m",
+                            col.0, col.1, col.2 
+                        );
+
+                        color_string.push_str(&ansi);
+                        last_color_code = color_char;
+                    }
+                    else {
+                        println!("COLOR CODE: '{color_char}'");
+                        panic!("Invalid color code detected {}", color_char)
+                    };
+
+                };
+
+                color_string.push(ch);
+                
+            };
+
+            color_string.push('\n');
         
         };
         
@@ -391,17 +423,65 @@ impl<const N: usize> Animator<N, ImageFrame> {
 }
 
 
-pub fn animation_preview<const N: usize>(ascii_art: &AsciiAnimation<N>) {
+pub fn animation_preview<const N: usize>(
+    ascii_art: &AsciiAnimation<N>, 
+    loop_n_times: usize 
+) {
 
-    let ansi_strings: Vec<String> = ascii_art
+    let ansi_strings: Vec<(u64, String)> = ascii_art
         .frames 
         .iter()
-        .map(|x| x.to_ansi_color_string())
+        .map(|x| (
+                (x.get_max_active_frames() as u64) * 16667, 
+                x.to_ansi_color_string()
+            )
+        )
         .collect();
 
-    for frame in ansi_strings {
-        println!("{}", frame);
-    } 
+    let mut loop_counter: usize = 0;
+
+    if ansi_strings.len() > 0 {
+        
+        let mut count: usize = 0;
+        
+        loop {
+
+            match ansi_strings.get(count) {
+                Some(f) => {
+                   
+                    let loop_ct_msg: String = match loop_n_times > 0 {
+                        true => format!("{loop_counter}"),
+                        false => String::from("infinite")
+                    };
+                    print!(
+                        "\x1b[2J\x1b[H\x1b[1;32mLOOP COUNT: \x1b[0m{}\n{}", 
+                        loop_ct_msg, 
+                        f.1);
+                    
+                    if count + 1 < ansi_strings.len() { 
+                        count += 1;
+                    }
+                    else {
+                        count = 0;
+                        if loop_n_times > 0 {
+                            loop_counter += 1;
+                            if loop_counter == loop_n_times + 1 {
+                                break;
+                            }
+                        }
+                    }
+
+                    sleep(Duration::from_micros(f.0));
+
+                },
+                None => {
+                    break;
+                }
+            }
+         
+        }
+    
+    }
 
 }
 

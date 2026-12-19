@@ -23,7 +23,7 @@ fn test_fn() {
     use ascii_objects::ships;
     
     let player_ship = ships::PlayerShip::new();
-    animation_preview(&player_ship.animator);
+    animation_preview(&player_ship.animator, 20);
 
 }
 // ------------------------------------------------------------------------- //

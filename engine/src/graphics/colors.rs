@@ -172,6 +172,8 @@ fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
     hex_arr_to_rgba(&string_bytes)
 }
 
+fn hex_val_from_str(s: &str) {}
+
 /// # Hex Array to RGBA values
 /// Takes a reference to a u8 array and converts it into RGBA values.
 ///
@@ -321,6 +323,34 @@ impl Color {
 
     }
 
+    pub fn from_char(c: char) -> Result<Self, ColorError> {
+        
+        Ok(match c as u8 {
+            b'0' => Self::X0,
+            b'1' => Self::X1,
+            b'2' => Self::X2,
+            b'3' => Self::X3,
+            b'4' => Self::X4,
+            b'5' => Self::X5,
+            b'6' => Self::X6,
+            b'7' => Self::X7,
+            b'8' => Self::X8,
+            b'9' => Self::X9,
+            b'A' | b'a' => Self::XA,
+            b'B' | b'b' => Self::XB,
+            b'C' | b'c' => Self::XC,
+            b'D' | b'd' => Self::XD,
+            b'E' | b'e' => Self::XE,
+            b'F' | b'f' => Self::XF,
+            _ => {
+                return Err(ColorError::InvalidInteger(
+                    "Integer must be between 0 through 15 (inclusive)"
+                ))
+            }
+        })
+
+    }
+
     // Returns a Color::Rgba enum variant from a hex string  
     pub fn from_hex_str(col_str: &str) -> Self {
         match hex_str_to_rgba(col_str) {
@@ -382,6 +412,10 @@ impl ColorRgba {
 
     pub fn rgb(r: u8, g: u8, b: u8) -> Self {
         Self { r, g, b, a: 255 }
+    }
+
+    pub fn to_tuple(&self) -> (u8, u8, u8, u8) {
+        (self.r, self.g, self.b, self.a)
     }
 
     pub fn to_raylib_color(self) -> RaylibColor {
