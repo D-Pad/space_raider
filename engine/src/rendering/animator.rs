@@ -465,6 +465,7 @@ pub fn animation_preview<const N: usize>(
     if ansi_strings.len() > 0 {
         
         let mut count: usize = 0;
+        let clear_seq: &'static str = "\x1b[2J\x1b[3J\x1b[H"; 
         
         loop {
 
@@ -472,11 +473,12 @@ pub fn animation_preview<const N: usize>(
                 Some(f) => {
                    
                     let loop_ct_msg: String = match loop_n_times > 0 {
-                        true => format!("{loop_counter}"),
+                        true => format!("{}", loop_n_times - loop_counter),
                         false => String::from("infinite")
                     };
                     print!(
-                        "\x1b[2J\x1b[H\x1b[1;32mLOOP COUNT: \x1b[0m{}\n{}", 
+                        "{}\x1b[1;32mLOOPS TO GO: \x1b[0m{}\n{}", 
+                        clear_seq, 
                         loop_ct_msg, 
                         f.1);
                     
