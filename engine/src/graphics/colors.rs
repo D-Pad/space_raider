@@ -172,8 +172,6 @@ fn hex_str_to_rgba(s: &str) -> Result<(u8, u8, u8, u8), ColorError> {
     hex_arr_to_rgba(&string_bytes)
 }
 
-fn hex_val_from_str(s: &str) {}
-
 /// # Hex Array to RGBA values
 /// Takes a reference to a u8 array and converts it into RGBA values.
 ///
@@ -323,7 +321,7 @@ impl Color {
 
     }
 
-    pub fn from_char(c: char) -> Result<Self, ColorError> {
+    pub fn from_hex_char(c: char) -> Result<Self, ColorError> {
         
         Ok(match c as u8 {
             b'0' => Self::X0,

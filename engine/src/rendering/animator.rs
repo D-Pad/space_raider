@@ -144,7 +144,7 @@ pub enum AsciiAnimationError {
 /// \|.
 ///  |/
 /// "#;
-/// let color_map: &'static str = r#"
+/// let color_map: &'static str = r#"B
 ///  1 
 /// 221
 ///  22
@@ -154,7 +154,11 @@ pub enum AsciiAnimationError {
 /// An the image is the raw ascii text, while the "color map" is the color of 
 /// each ASCII character. Colors are hex numbers 0-F. The example image above
 /// would result in a 'flower' shape where the stems are green (color 2) and 
-/// the flower buds are red (color 1)
+/// the flower buds are red (color 1). Notice that the very first character
+/// in the `color_map` is **B**. This is an optional value that sets the 
+/// *default* color for when a text character from `image` has no defined
+/// color in the `color_map`. If no default color is provided, then it falls
+/// back to `Color::X7` which should be white.
 pub type RawAsciiFrame = (u32, &'static str, &'static str);
 
 
@@ -206,10 +210,24 @@ impl AsciiFrame {
     // Class methods
     fn to_ansi_color_string(self) -> String {
         
-        let mut color_string: String = String::new();
         let image_lines: Vec<&'static str> = self.image.lines().collect(); 
         let color_map: Vec<&'static str> = self.color_map.lines().collect(); 
         let mut last_color_code: char = ' ';
+        let default_col: String = {
+            let col = match self.color_map.chars().next() {
+                Some('\n') | None => {
+                    Color::X7.to_rgb().to_tuple()
+                },
+                Some(hex_val) => {
+                    match Color::from_hex_char(hex_val) {
+                        Ok(v) => v.to_rgb().to_tuple(),
+                        Err(_) => Color::X7.to_rgb().to_tuple()
+                    }
+                }
+            };
+            format!("\x1b[38;2;{};{};{}m", col.0, col.1, col.2)
+        };
+        let mut color_string: String = String::from(&default_col);
 
         for (i, line) in image_lines.iter().enumerate() {
         
@@ -218,7 +236,7 @@ impl AsciiFrame {
             for (n, ch) in line.chars().enumerate() {
 
                 let color_line = match color_map_line {
-                    Some(l) => l,
+                    Some(line) => line,
                     None => ""
                 };
               
@@ -227,14 +245,19 @@ impl AsciiFrame {
                     None => ' '
                 };
 
-                if ch.is_whitespace() || color_char == ' ' {
-                    color_string.push_str("\x1b[0m");
+                let should_clear: bool = {
+                    (ch.is_whitespace() || color_char == ' ') && 
+                    last_color_code != ' '
+                };
+                
+                if should_clear {
+                    color_string.push_str(&default_col);
                     last_color_code = ' '; 
                 }
 
                 else if n < color_line.len() && color_char != last_color_code {
                     
-                    if let Ok(c) = Color::from_char(color_char) {
+                    if let Ok(c) = Color::from_hex_char(color_char) {
                         
                         let col = c.to_rgb().to_tuple();
                         let ansi = format!(
@@ -246,7 +269,6 @@ impl AsciiFrame {
                         last_color_code = color_char;
                     }
                     else {
-                        println!("COLOR CODE: '{color_char}'");
                         panic!("Invalid color code detected {}", color_char)
                     };
 
