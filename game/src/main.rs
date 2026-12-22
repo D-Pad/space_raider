@@ -18,7 +18,7 @@ use engine::{
     interface::*
 };
 
-fn test_fn() {
+fn dev_fn() {
 
     use ascii_objects::ships;
     
@@ -37,8 +37,9 @@ const GAME_TITLE: &str = "Space Raider";
 // ------------------------- Main game loop -------------------------------- //
 fn main() {
 
+    // Parse command line arguments
     let args = match Args::new() {
-        Ok(a) => a,
+        Ok(cli_args) => cli_args,
         Err(_) => process::exit(1)
     };
     
@@ -49,7 +50,7 @@ fn main() {
             game.run(); 
         },
         
-        ArgType::Test => test_fn(),
+        ArgType::Dev => dev_fn(),
 
         ArgType::Bench => {
             
