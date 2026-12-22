@@ -7,7 +7,7 @@ pub enum ArgParseError {
 
 pub enum ArgType {
     Run,
-    Test,
+    Dev,
     Bench,
 }
 
@@ -26,7 +26,7 @@ impl Args {
         let mut opts: Vec<String> = Vec::new();
 
         for arg in argv {
-            if arg.starts_with("--") {
+            if arg.starts_with("-") {
                 if !main_arg_found {
                     main_arg_found = true;
                     main_arg = arg;
@@ -41,8 +41,8 @@ impl Args {
         }
 
         let arg_type = match main_arg.as_str() {
-            "--bench" => ArgType::Bench,
-            "--test" => ArgType::Test,
+            "--bench" | "-b" => ArgType::Bench,
+            "--dev" | "-d" => ArgType::Dev,
             _ => ArgType::Run
         };
 
