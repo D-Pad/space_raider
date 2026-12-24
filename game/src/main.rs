@@ -8,60 +8,57 @@ mod benches;
 mod ascii_objects;
 
 use state_mgmt::*;
-
-
-// ------------------------------------------------------------------------- //
-// For testing
 use engine::{
-    benches as engine_bench,
-    rendering::animator::animation_preview,
     interface::*
 };
 
-fn test_fn() {
+
+// Constant values for game meta data
+const GAME_TITLE: &'static str = "Space Raider";
+
+
+// ---- Main game function ---- 
+// This function should start the game, and will be passed as the first 
+// argument into `Interface::new()`
+fn main_entry_point() {
+    game_state::GameState::new(GAME_TITLE).run();
+}
+
+// ---- Development Function ----
+// For testing and debugging the game as it's built
+fn development() {
 
     use ascii_objects::ships;
-    
+    use engine::rendering::animator::animation_preview;
+
     let player_ship = ships::PlayerShip::new();
     animation_preview(&player_ship.animator, 10);
 
 }
-// ------------------------------------------------------------------------- //
 
-
-// Constant values for game meta data
-const GAME_TITLE: &str = "Space Raider";
+// ---- Benchmarks Functions ----
+// Place all benchmark functions in this vector. They will be ran 
+// sequentially when the --bench parameter is passed as a CLI argument.
+const BENCHMARKS: [fn();1] = [
+    benches::run_benchmark as fn()
+];
 
 
 
 // ------------------------- Main game loop -------------------------------- //
 fn main() {
 
-    let args = match Args::new() {
-        Ok(a) => a,
-        Err(_) => process::exit(1)
-    };
-    
-    match args.arg_type {
-        
-        ArgType::Run => {
-            let game = game_state::GameState::new(GAME_TITLE);
-            game.run(); 
-        },
-        
-        ArgType::Test => test_fn(),
 
-        ArgType::Bench => {
-            
-            // Engine benchmarks
-            engine_bench::run_benchmark();
-            
-            // Game benchmarks
-            benches::run_benchmark();
-        
-        }
+    let benches: Vec<fn()> = Vec::from(BENCHMARKS);
+
+    // ---- Initialize the interface ----
+    // Create the interface and start the engine.
+    let mut interface = Interface::new(main_entry_point, development, benches);
     
-    } 
+    if let Err(error) = interface.start() {
+        eprintln!("{}", error.0);
+        process::exit(error.1); 
+    };
 
 }
 
