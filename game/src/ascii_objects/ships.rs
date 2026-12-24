@@ -3,13 +3,15 @@ use engine::{
         animator::{
             AsciiAnimation,
             RawAsciiFrame 
-        }
+        },
+        text::GameText
     }
 };
 
 
 pub struct PlayerShip {
     pub animator: AsciiAnimation<3>,
+    pub ascii_text: GameText 
 }
 
 impl PlayerShip {
@@ -25,12 +27,14 @@ impl PlayerShip {
             // Other animation frames here
         ];
 
-        Self { animator: AsciiAnimation::new(frame_data, 0, 2) }
+        Self { 
+            animator: AsciiAnimation::new(frame_data, 0, 2),
+            ascii_text: GameText::default()
+        }
 
     }
 
 }
-
 
 pub const PLAYER_SHIP_IDLE_1: RawAsciiFrame = (
 7,

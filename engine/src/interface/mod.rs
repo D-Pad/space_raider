@@ -56,13 +56,13 @@ impl Args {
 fn void_fn() {}
 
 
-pub struct Interface {
+pub struct CliInterface {
     main: fn(),
     dev: fn(),
     benchmarks: Vec<fn()> 
 }
 
-impl Interface {
+impl CliInterface {
     
     pub fn default() -> Self {
         Self { 
@@ -80,7 +80,7 @@ impl Interface {
         } 
     }
 
-    pub fn start(&mut self) -> Result<(), (&'static str, i32)> {
+    pub fn parse_commands(&mut self) -> Result<(), (&'static str, i32)> {
       
         use crate::benches;
 

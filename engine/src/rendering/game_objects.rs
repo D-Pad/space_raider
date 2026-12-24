@@ -1,5 +1,8 @@
-use crate::rendering::animator::{
-    AsciiAnimation
+use crate::rendering::{
+    animator::{
+        AsciiAnimation
+    },
+    text::GameText,
 };
 
 
@@ -7,7 +10,7 @@ type Coord = i32;
 
 
 pub enum DrawableData<const N: usize> {
-    Text(String), 
+    Text(GameText), 
     Ascii(AsciiAnimation<N>),
     Sprite(&'static str),
     None

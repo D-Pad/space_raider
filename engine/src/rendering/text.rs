@@ -34,6 +34,10 @@ impl GameText {
         Self { text, color, size }
     } 
 
+    pub fn default() -> Self {
+        Self { text: String::new(), color: Color::X7, size: FontSize::MEDIUM }
+    }
+
     pub fn color_text(text: String, color: Color) -> Self {
         Self::new(text, color, FontSize::MEDIUM)
     }

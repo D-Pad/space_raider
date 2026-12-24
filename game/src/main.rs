@@ -20,7 +20,7 @@ const GAME_TITLE: &'static str = "Space Raider";
 // ---- Main game function ---- 
 // This function should start the game, and will be passed as the first 
 // argument into `Interface::new()`
-fn main_entry_point() {
+fn start() {
     game_state::GameState::new(GAME_TITLE).run();
 }
 
@@ -53,9 +53,9 @@ fn main() {
 
     // ---- Initialize the interface ----
     // Create the interface and start the engine.
-    let mut interface = Interface::new(main_entry_point, development, benches);
+    let mut cli = CliInterface::new(start, development, benches);
     
-    if let Err(error) = interface.start() {
+    if let Err(error) = cli.parse_commands() {
         eprintln!("{}", error.0);
         process::exit(error.1); 
     };
